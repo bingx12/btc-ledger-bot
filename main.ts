@@ -204,8 +204,8 @@ function decide(line: string): object {
   if (s.closes.length < LONG + 2) return HOLD;
   // Scale-in gate: beyond the first position, every held position must be at least
   // 2% above its fill price and total holdings above the 1 BTC start.
+  if (invested >= 3) return HOLD;
   if (invested > 0) {
-    if (invested >= 3) return HOLD;
     let allUp = true;
     for (const [x, st] of states) {
       if (!st.held) continue;
