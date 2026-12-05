@@ -68,6 +68,7 @@ interface AssetState {
   emaS: number | null;
   emaL: number | null;
   emaLHist: number[];
+  lastT: number | null; // close time of the previous line for this asset
   held: boolean;
   pending: Pending | null;
   peak: number; // highest close since entry (float)
@@ -80,7 +81,7 @@ function stateFor(asset: string): AssetState {
   let s = states.get(asset);
   if (s === undefined) {
     s = {
-      closes: [], emaF: null, emaS: null, emaL: null, emaLHist: [],
+      closes: [], emaF: null, emaS: null, emaL: null, emaLHist: [], lastT: null,
       held: false, pending: null, peak: 0, entryPx: 0n, cool: 0,
     };
     states.set(asset, s);
@@ -170,6 +171,21 @@ function decide(line: string): object {
     }
   }
   if (s.cool > 0) s.cool -= 1;
+
+  // A gap in this asset's candles (its line arrives later than the next step)
+  // leaves the trend indicators stale: reset them and re-warm from this close.
+  // Money state (balances, positions, pending orders) is untouched — the fill
+  // settlement above already handled the rejected order. The warmup gate below
+  // then keeps the asset out of new entries until LONG + 2 closes accumulate.
+  if (s.lastT !== null && tt > s.lastT + STEP_MS) {
+    s.closes = [];
+    s.emaF = null;
+    s.emaS = null;
+    s.emaL = null;
+    s.emaLHist = [];
+    s.peak = 0;
+  }
+  s.lastT = tt;
 
   s.closes.push(closeF);
   latestClose.set(a, cl);
