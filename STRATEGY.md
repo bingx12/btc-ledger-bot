@@ -39,7 +39,10 @@ equity peak.
    open, 0.3% fee), so sizing and affordability use the true balances. A pending
    order whose asset has no candle at the next step is rejected by the harness;
    the mirror clears it when that asset's next line arrives later than the fill
-   step. No randomness, no time source, no network — two runs decide identically.
+   step. A gap in an asset's candles also resets that asset's trend indicators
+   (they re-warm from the new close), so a stale EMA can never trigger an entry
+   after missing data. No randomness, no time source, no network — two runs
+   decide identically.
 
 ## Backtests
 
